@@ -1,5 +1,5 @@
 +++
-title = "Stop Re-explaining Your Codebase to Claude Code: Branch Memory That Survives the Session"
+title = "How to become ridiculously fast with Claude Code (never re-explain your codebase again)"
 date = 2026-12-25
 description = "Your agent should remember what it learnt yesterday. A plain-language system for branch handoffs, repo rules, and memory you can audit."
 
@@ -8,6 +8,9 @@ tags = ["ai", "agents", "llm", "engineering", "open-source"]
 
 [extra]
 toc = true
+comment = false
+social_image = "static/ogs/stop-re-explaining-your-codebase-to-claude-code/og-image.jpg"
+social_image_alt = "Cover art with the text How to become ridiculously fast with Claude Code, never re-explain your codebase again, beside a terminal restoring memory from a previous session."
 +++
 
 **Your agent should remember what it learnt yesterday.**
