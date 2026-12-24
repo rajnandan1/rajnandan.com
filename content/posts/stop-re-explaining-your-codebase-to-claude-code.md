@@ -1,7 +1,7 @@
 +++
 title = "Stop Re-explaining Your Codebase to Claude Code: Branch Memory That Survives the Session"
 date = 2026-12-25
-description = "Fresh Claude Code and Codex sessions forget your branch. A Capture-Carry-Check-Clean system for branch handoffs, repo rules, and auditable memory with Monot."
+description = "Your agent should remember what it learnt yesterday. A plain-language system for branch handoffs, repo rules, and memory you can audit."
 
 [taxonomies]
 tags = ["ai", "agents", "llm", "engineering", "open-source"]
@@ -10,65 +10,55 @@ tags = ["ai", "agents", "llm", "engineering", "open-source"]
 toc = true
 +++
 
+**Your agent should remember what it learnt yesterday.**
+
 For months, my mornings in Bengaluru started the same way.
 
-Open Claude Code. Explain the branch. Explain what we tried yesterday. Explain why that obvious fix is wrong — usually because it breaks something we found out the hard way last week. Then finally start coding.
+Open Claude Code. Explain the branch. Explain what we tried yesterday. Explain why that obvious fix is wrong.
 
-I'm a solo dev. Nobody else was going to write this context down for me.
+Then start coding.
 
-This post is the system that stopped the daily re-briefing. It works with a plain Markdown file per branch, no tool required. At the end I show where [Monot](https://github.com/rajnandan1/monot), a plugin I built, automates parts of it.
+I'm a solo dev. Nobody else was going to write this down for me.
 
-## Context rot is the tax
+So I built a system. It works with one Markdown file per branch. No tool required. At the end, I'll show where [Monot](https://github.com/rajnandan1/monot), a plugin I built, automates it.
 
-A long session feels productive. It often isn't.
+## Stay and it rots. Restart and it forgets.
 
-Old instructions compete with new ones. Dead ends stay in context. The model spends attention on history that no longer matters. Then you start a fresh session and lose the useful parts too.
+That is the whole problem in one line.
 
-That's the trap:
+A long session fills up with dead ends. Old instructions fight new ones. A fresh session is clean — and clueless.
 
-- Stay, and context rots.
-- Restart, and memory resets.
+A bigger context window does not fix this. Choosing what survives does.
 
-Speed doesn't come from a bigger context window. It comes from deciding what deserves to survive the session. I wrote about the wider version of this in [Agent Harness Engineering vs Context Engineering vs Prompt Engineering](https://rajnandan.com/posts/agent-harness-context-prompt-engineering/): most "prompt problems" are context problems. This post is the narrow, daily case — one developer, one branch, one agent that keeps forgetting.
+Anthropic calls this [context engineering](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents): deciding what the model sees. Chroma's [context rot research](https://www.trychroma.com/research/context-rot) shows more history can mean worse recall. I wrote about the wider stack in [Agent Harness Engineering vs Context Engineering vs Prompt Engineering](https://rajnandan.com/posts/agent-harness-context-prompt-engineering/). This post is the daily case. One dev. One branch. One agent that keeps forgetting.
 
-Anthropic's own guidance points the same way: [effective context engineering](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) is about curating what the model sees, and Chroma's [context rot research](https://www.trychroma.com/research/context-rot) shows why stuffing more history in makes recall worse, not better.
+## Said it twice? Write it in the repo.
 
-## Write rules once, in the repo
-
-Most re-explaining is not project history. It's rules.
+Most re-explaining is not history. It is rules.
 
 "Don't edit generated files."
 "Run this test, not that one."
 "This service owns billing. That one only reads it."
 
-If you have said it twice, write it down where the agent starts. A short `CLAUDE.md` or `AGENTS.md` beats a long prompt you paste from memory. Keep it boring. Keep it current. Delete rules that stopped being true. HumanLayer's guide to [writing a good CLAUDE.md](https://www.humanlayer.dev/blog/writing-a-good-claude-md) is the best short treatment I know.
+Put them in a short `CLAUDE.md` or `AGENTS.md`, where the agent starts. HumanLayer's guide to [writing a good CLAUDE.md](https://www.humanlayer.dev/blog/writing-a-good-claude-md) is the best short version I know.
 
-Three tests for every line:
+Every line must pass three tests:
 
 1. Would a new teammate need this on day one?
 2. Is it still true this month?
 3. Can the agent act on it without asking me?
 
-If not, cut it. Rules files fail when they become documentation dumps. They work when they are short enough to trust.
+Fail one? Cut it.
 
+A rules file is not documentation. It is a short list you trust.
 
+## Capture. Carry. Check. Clean.
 
-## Capture, Carry, Check, Clean
+Rules are the stable part. The branch is the moving part. Four steps handle it.
 
-Rules handle the stable parts. Branch state is the moving part. This is the framework I use for it.
+### Capture: save decisions, not transcripts
 
-### Capture
-
-At the end of a session, capture only what changes the next decision:
-
-- Goal of the branch
-- Ticket or PR links
-- Files that matter
-- Commands that worked
-- What we ruled out, and why
-- The last open question
-
-Not the whole transcript. The decisions. A useful handoff can be this small:
+At the end of a session, write only what changes the next decision.
 
 ```markdown
 Branch: fix/password-reset
@@ -79,65 +69,69 @@ Test: npm run test:auth
 Open: does the same bug exist in the invite flow?
 ```
 
-Six lines. That's enough for a fresh session to not repeat yesterday's mistake.
+Six lines. A fresh session now knows the goal, the trap, and the test.
 
-### Carry
+That is the picture to remember: **the password-reset branch**. Every step below uses it.
 
-Start the next session from that handoff, not from zero. One handoff per branch. `main` doesn't need one. A feature branch does, because that's where the unfinished reasoning lives.
+### Carry: start from the handoff, not from zero
 
-Before asking for code, check the agent can answer: what are we doing, what did we already try, and what should it not touch? If it can't, fix the handoff first.
+One handoff per branch. `main` doesn't need one. `fix/password-reset` does, because that is where the unfinished thinking lives.
 
-### Check
+Before asking for code, ask three questions. What are we doing? What did we rule out? What must we not touch?
 
-Don't trust memory you can't inspect. Whatever system you use — a Markdown file, notes app, or a tool — you should be able to open it, read it, and delete the wrong parts.
+If the agent can't answer, fix the handoff. Not the prompt.
 
-Black-box memory creates a new problem: debugging why the agent believes something false.
+### Check: never trust memory you can't read
 
-### Clean
+Open it. Read it. Delete the wrong parts.
 
-Memory goes stale. Dates matter. Expiry matters. A decision from three months ago may be history, not instruction.
+If you can't, you get a new bug: debugging why your agent believes something false. On the password-reset branch, that means it suggests trusting the request email again — politely, confidently, wrongly.
 
-Review handoffs when a branch merges. Delete or archive them. Promote only the rules that proved durable into the repo.
+### Clean: old memory is history, not instruction
 
-Fast agents need less memory than you think. They need the right memory, still true.
+Dates matter. Expiry matters.
 
-You can do all of this manually with one Markdown file per branch. Honestly, start there. If the habit doesn't help, no tool will save it.
+When the branch merges, delete or archive its handoff. Keep only rules that proved true, and move those into the repo.
 
-## Where Monot fits
+Less memory. Still true. That is the goal.
 
-Full disclosure: I built [Monot](https://github.com/rajnandan1/monot) to automate the Capture and Carry parts. It is branch-aware memory for Claude Code and Codex. Handoffs and facts live as plain Markdown under `~/.monot/`, so you can inspect, edit, or delete them. The name is from Assamese *mon* + *-ot*, "in mind".
+Start manually. One Markdown file per branch. If the habit doesn't help, no tool will.
 
-Two pieces matter most to me.
+## I built Monot to do the carrying
 
-First, repo rules. State a rule once, and later sessions get it at the start. Rules tied to particular files or commands surface when your work touches those files or commands, instead of taking space in every prompt. If a rule earns its place, `monot suggestions` can promote it into `CLAUDE.md` or `AGENTS.md`.
+Full disclosure: [Monot](https://github.com/rajnandan1/monot) is mine. It is branch-aware memory for Claude Code and Codex. Handoffs and facts are plain Markdown under `~/.monot/`. You can inspect, edit, or delete them. The name is from Assamese *mon* + *-ot*: "in mind".
 
-Second, `monot why`. Run it in a repo and it shows recent prompts, what memory was found, whether the agent received it, and if not, why — relevance score below the cutoff, already in context, expired, or the prompt was too short to search. It reads the local log only. No model call, and the log holds no prompt text.
+Two parts matter most.
 
-That Check step is the point. Memory you can audit.
+**Repo rules.** Say "run this test, not that one" once. Later sessions get it at the start. Rules tied to files or commands appear when your work touches them, not in every prompt. Good rules can be promoted into `CLAUDE.md` or `AGENTS.md` with `monot suggestions`.
 
+**`monot why`.** Run it and see recent prompts, what memory was found, whether the agent got it, and if not, why. Too weak a match. Already in context. Expired. Prompt too short. It reads a local log only. No model call. No prompt text stored.
 
+That is Check, made real. Memory you can audit.
 
-On a public synthetic test set — 18 made-up sessions, 59 prompts, 55 handwritten memories — 83% (35 of 42) of delivered memories were useful, and 86% (25 of 29) of ticket IDs, PR numbers, and paths carried over. Synthetic data, so treat it as a starting signal, not proof for your repo.
+On a public synthetic test — 18 made-up sessions, 59 prompts, 55 handwritten memories — 83% (35 of 42) of delivered memories were useful, and 86% (25 of 29) of ticket IDs, PR numbers, and paths carried over. Synthetic data. A starting signal, not proof for your repo.
 
-Honest limits: macOS on Apple silicon and Linux only. You install the binary first. Storage is local Markdown, but it's not fully offline by default — condensed session text is sent to Anthropic or OpenAI through your own Claude or Codex login for extraction and recall selection, unless you turn those off.
+Honest limits: macOS on Apple silicon and Linux only. Install the binary first. Storage is local Markdown, but not fully offline by default — condensed session text goes to Anthropic or OpenAI through your own Claude or Codex login, unless you turn that off.
 
 Free and MIT: https://github.com/rajnandan1/monot
 
-If you read my [tagore post](https://rajnandan.com/posts/introducing-tagore/), the pattern will look familiar: small plugin, plain files, inspectable behaviour, no magic.
+Same pattern as my [tagore post](https://rajnandan.com/posts/introducing-tagore/): small plugin, plain files, no magic.
 
 ## Try it in 30 minutes
 
-Don't rebuild your workflow today. Pick one active branch.
+Pick one active branch. Not your whole workflow. One branch.
 
-Write its handoff: goal, links, key files, commands, dead ends, open question. Start a fresh session from only that file. Ask the agent to summarise the branch before it writes code.
+Write six lines: goal, links, key files, test command, dead ends, open question.
 
-Notice what it gets wrong. Fix the handoff, not the prompt.
+Start a fresh session from that file alone. Ask the agent to summarise the branch before it writes code.
 
-Do that for three days. You'll learn exactly what your agent needs to remember — and what was just noise.
+Fix what it gets wrong in the handoff, not in the prompt. Repeat for three days.
 
-That's the whole trick. Stop treating every session like day one.
+You will learn what your agent must remember. And what was just noise.
 
-Your agent should remember what it learnt yesterday.
+Stop treating every session like day one.
+
+**Your agent should remember what it learnt yesterday.**
 
 ---
 
@@ -146,4 +140,4 @@ Your agent should remember what it learnt yesterday.
 - [Anthropic on context engineering](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)
 - [Chroma on context rot](https://www.trychroma.com/research/context-rot)
 - [HumanLayer on writing a good CLAUDE.md](https://www.humanlayer.dev/blog/writing-a-good-claude-md)
-- [Agent Harness Engineering vs Context Engineering vs Prompt Engineering](https://rajnandan.com/posts/agent-harness-context-prompt-engineering/) — my earlier post on the wider stack
+- [Agent Harness Engineering vs Context Engineering vs Prompt Engineering](https://rajnandan.com/posts/agent-harness-context-prompt-engineering/)
