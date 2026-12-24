@@ -23,7 +23,7 @@ Then start coding.
 
 I'm a solo dev. Nobody else was going to write this down for me.
 
-So I built a system. It works with one Markdown file per branch. No tool required. At the end, I'll show where [Monot](https://github.com/rajnandan1/monot), a plugin I built, automates it.
+So I built a system. It works with one Markdown file per branch — say `.agent/handoffs/fix-password-reset.md` in the repo, or `~/.agent-handoffs/<repo>/fix-password-reset.md` if you would rather not commit it. No tool required. At the end, I'll show where [Monot](https://github.com/rajnandan1/monot), a plugin I built, automates it.
 
 ## Stay and it rots. Restart and it forgets.
 
@@ -39,11 +39,11 @@ Anthropic calls this [context engineering](https://www.anthropic.com/research/ef
 
 Most re-explaining is not history. It is rules.
 
-"Don't edit generated files."
-"Run this test, not that one."
-"This service owns billing. That one only reads it."
+- "Don't edit generated files."
+- "Run this test, not that one."
+- "This service owns billing. That one only reads it."
 
-Put them in a short `CLAUDE.md` or `AGENTS.md`, where the agent starts. HumanLayer's guide to [writing a good CLAUDE.md](https://www.humanlayer.dev/blog/writing-a-good-claude-md) is the best short version I know.
+Put them where your agent actually reads them. For Claude Code that is `CLAUDE.md`. Codex reads `AGENTS.md`. They are not interchangeable — Claude Code can ignore rules that live only in `AGENTS.md` when a `CLAUDE.md` is present, so keep each file correct for its tool, or have one point at the other. HumanLayer's guide to [writing a good CLAUDE.md](https://www.humanlayer.dev/blog/writing-a-good-claude-md) is the best short version I know.
 
 Every line must pass three tests:
 
@@ -61,7 +61,7 @@ Rules are the stable part. The branch is the moving part. Four steps handle it.
 
 ### Capture: save decisions, not transcripts
 
-At the end of a session, write only what changes the next decision.
+At the end of a session, write only what changes the next decision, in that branch's handoff file: `.agent/handoffs/fix-password-reset.md`.
 
 ```markdown
 Branch: fix/password-reset
@@ -79,6 +79,15 @@ That is the picture to remember: **the password-reset branch**. Every step below
 ### Carry: start from the handoff, not from zero
 
 One handoff per branch. `main` doesn't need one. `fix/password-reset` does, because that is where the unfinished thinking lives.
+
+A fresh session does not find it by magic. Point it at the file in your first prompt:
+
+```text
+Read .agent/handoffs/fix-password-reset.md before doing anything.
+Summarise the goal, what we ruled out, and the open question.
+```
+
+Or add one line to `CLAUDE.md` telling every session to read the handoff for its current branch first. Either way, name the path — an unnamed file is just a note to yourself.
 
 Before asking for code, ask three questions. What are we doing? What did we rule out? What must we not touch?
 
@@ -98,7 +107,7 @@ When the branch merges, delete or archive its handoff. Keep only rules that prov
 
 Less memory. Still true. That is the goal.
 
-Start manually. One Markdown file per branch. If the habit doesn't help, no tool will.
+Start manually. One Markdown file per branch, named in your first prompt. If the habit doesn't help, no tool will.
 
 ## I built Monot to do the carrying
 
@@ -106,7 +115,7 @@ Full disclosure: [Monot](https://github.com/rajnandan1/monot) is mine. It is bra
 
 Two parts matter most.
 
-**Repo rules.** Say "run this test, not that one" once. Later sessions get it at the start. Rules tied to files or commands appear when your work touches them, not in every prompt. Good rules can be promoted into `CLAUDE.md` or `AGENTS.md` with `monot suggestions`.
+**Repo rules.** Say "run this test, not that one" once. Later sessions get it at the start. Rules tied to files or commands appear when your work touches them, not in every prompt. Good rules can be promoted into `CLAUDE.md` for Claude Code, or `AGENTS.md` for Codex, with `monot suggestions`.
 
 **`monot why`.** Run it and see recent prompts, what memory was found, whether the agent got it, and if not, why. Too weak a match. Already in context. Expired. Prompt too short. It reads a local log only. No model call. No prompt text stored.
 
@@ -114,9 +123,9 @@ That is Check, made real. Memory you can audit.
 
 On a public synthetic test — 18 made-up sessions, 59 prompts, 55 handwritten memories — 83% (35 of 42) of delivered memories were useful, and 86% (25 of 29) of ticket IDs, PR numbers, and paths carried over. Synthetic data. A starting signal, not proof for your repo.
 
-Honest limits: macOS on Apple silicon and Linux only. Install the binary first. Storage is local Markdown, but not fully offline by default — condensed session text goes to Anthropic or OpenAI through your own Claude or Codex login, unless you turn that off.
+Honest limits: macOS on Apple silicon and Linux only. Install the binary first. Storage is local Markdown, but not fully offline by default — condensed session text goes to Anthropic or OpenAI through your own Claude or Codex login, unless you turn extraction and recall-picking off separately (`extract = false` and `pick = false` — one does not disable the other). If a prompt names a document, condensed text from it can travel the same route.
 
-Free and MIT: https://github.com/rajnandan1/monot
+Free and MIT: [github.com/rajnandan1/monot](https://github.com/rajnandan1/monot)
 
 Same pattern as my [tagore post](https://rajnandan.com/posts/introducing-tagore/): small plugin, plain files, no magic.
 
@@ -124,9 +133,9 @@ Same pattern as my [tagore post](https://rajnandan.com/posts/introducing-tagore/
 
 Pick one active branch. Not your whole workflow. One branch.
 
-Write six lines: goal, links, key files, test command, dead ends, open question.
+Write six lines in `.agent/handoffs/<your-branch>.md`: goal, links, key files, test command, dead ends, open question.
 
-Start a fresh session from that file alone. Ask the agent to summarise the branch before it writes code.
+Start a fresh session and name that path in the first prompt. Ask the agent to summarise the branch before it writes code.
 
 Fix what it gets wrong in the handoff, not in the prompt. Repeat for three days.
 
