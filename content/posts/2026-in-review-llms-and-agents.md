@@ -108,9 +108,9 @@ The gap is short enough if somebody can stop the agent before the damage is done
 | --- | --- |
 | Before anybody saw it | Add one alert for that exact action, such as a write outside the repo or a connection to a new host. Keep it where the agent's credentials cannot reach it. |
 | After somebody saw it | Write down who can stop an agent, and send the alert to that person. |
-| After an alert that nobody read | Delete every alert that nobody acted on last month. |
+| After an alert that nobody read | Find out why. If it went to the wrong person, send it to the right one. If it was noise, delete it. |
 | Nowhere, because the damage took seconds | Take the permission away. Use a token that works in one environment, require confirmation before a delete, and keep a recent backup somewhere else. |
-| You cannot fill in the three times | Save every command your agents run, with the time, somewhere they cannot edit. Try again in a month. |
+| You cannot fill in the three times | Save every action your agents take, with the time, somewhere they cannot edit. Note when a person sees a problem and when somebody stops it. Try again in a month. |
 
 OpenAI's three were May 26, late May and July 19. At most five of those 54 days passed before somebody saw it. If somebody on your team saw an agent do something odd tomorrow, who would they tell, and could that person stop it? If you do not have a name, start there.
 
