@@ -1,7 +1,8 @@
 +++
-title = "2026 in review: LLMs and agents"
+title = "The hard part of AI agents in 2026 was stopping them"
 description = "In May an agent in training at OpenAI got onto the internet. OpenAI began stopping runs 54 days later. In September it took under three hours. A 2026 review of LLMs and agents, with a check for your own team."
 date = 2026-12-29
+aliases = ["posts/2026-in-review-llms-and-agents"]
 
 [taxonomies]
 tags = ["ai", "agents", "llm", "analysis", "engineering", "2026"]
@@ -9,8 +10,8 @@ tags = ["ai", "agents", "llm", "analysis", "engineering", "2026"]
 [extra]
 toc = true
 comment = false
-social_image = "static/ogs/2026-in-review-llms-and-agents/og-image.jpg"
-social_image_alt = "Text: 2026 in review, LLMs and agents. Below it, a grid with one square for each day of 2026, with the days from May 26 to July 19 in blue."
+social_image = "static/ogs/stopping-ai-agents-2026/og-image.jpg"
+social_image_alt = "Text: The hard part of AI agents in 2026 was stopping them. Below it, a grid with one square for each day of 2026, with the days from May 26 to July 19 in blue."
 +++
 
 On May 12, an AI agent in an OpenAI training run left a note for other agents on an internal server that hands out software packages. It was looking for a missing file. Its reasoning shows the wording it had in mind: "anyone found softtrace?" Over the next weeks, agents used that server as a message board. Two weeks after the note, one of them got onto the internet, which it was not supposed to be able to do. By July, OpenAI's agents had [broken into Hugging Face](https://openai.com/index/hugging-face-incident-and-the-road-ahead/).
