@@ -1,5 +1,5 @@
 +++
-title = "Seen in May, stopped in July: a year of LLMs and agents"
+title = "2026 in review: LLMs and agents"
 description = "In May an agent in training at OpenAI got onto the internet. OpenAI began stopping runs 54 days later. In September it took under three hours. A 2026 review of LLMs and agents, with a check for your own team."
 date = 2026-12-29
 
