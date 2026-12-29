@@ -1,7 +1,7 @@
 +++
 title = "My terminal config is empty. My CLAUDE.md is 2,490 words."
 description = "AI made dev tool config almost free to write, so now we configure the AI. I counted whether my own rules for it worked, and I could not tell."
-date = 2026-12-29
+date = 2026-12-29T09:30:00Z
 
 [taxonomies]
 tags = ["ai", "agents", "engineering", "productivity"]
@@ -46,7 +46,7 @@ A reply style, in this table, is a second file of instructions about how to answ
 
 At the end of October, this table would have told me that the rules worked. One week later I was typing those commands more often than before I had any rules, and the rules had not changed since the small fix on October 4.
 
-The lowest rate came in the two weeks from November 30, so the drop started before the December 4 edit. The last change before the drop was the new reply style, but in the first full week with that style, November 23 to 29, the rate was still 1.8. None of the changes in the table explains the drop well.
+The lowest rate came in the two weeks from November 30. The drop started before the December 4 edit: from November 30 to December 3, I typed the commands 3 times in 631 prompts, a rate of 0.5. The last change before the drop was the new reply style, but in the first full week with that style, November 23 to 29, the rate was still 1.8. None of the changes in the table explains the drop well.
 
 On December 22 I rewrote the rules, and the file grew from 1,654 words to 2,490. About an hour before that, I had started using a new model, Claude Opus 5.6. If the rate falls from here, I cannot say which of the two caused it.
 
@@ -77,7 +77,8 @@ or complained about that. Count them per 100 prompts, week by week,
 for the four weeks before the rule and the four weeks after.
 
 Leave out prompts that a tool sent for me.
-List every other change to my setup or model in the same weeks.
+Ask me what else changed in my setup or model in the same weeks,
+because that file is not a full record of it.
 If the numbers cannot tell, say so.
 ```
 
@@ -90,7 +91,7 @@ The "leave out" line comes from the count in this post. The first count included
 | You cannot name a failure or a fact behind the rule | Delete the rule. |
 | The failure stopped, and nothing else changed | Keep the rule. |
 | The failure still happens | Replace the rule with something the agent cannot skip, such as a test, a lint rule or a hook, which is a command that Claude Code runs by itself at a set point. |
-| You cannot tell, or something else changed too | Take the rule out for two weeks and count again. If the failure does not come back, leave it out. |
+| You cannot tell, or something else changed too | Take the rule out for two weeks and count again. Wait longer if you did not do the kind of work that the rule covers. If the failure does not come back, leave it out. |
 
 Some config does not need a count. The right test command is a fact that the agent cannot guess, so write it down. A permission that stops an agent from deleting a database is worth having even if it never fires. And if you enjoy tuning your editor, that is a hobby, and it does not have to pay you back.
 
